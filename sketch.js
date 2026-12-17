@@ -2,7 +2,6 @@
 ml5 Servo Example 4: Open Mouth and Distance
 Sleeping Robot 
 
-
 Currently in use: Head and body only.
 Servo 0: Unused, kept at 90° as a placeholder.
 Servo 1: Head
@@ -13,20 +12,16 @@ Servo 5: no using
 */
 
 // ==== SERVO 1 of 5 ====
-
 let port;
 let connectButton;
 let lastLine = '';
 let featherSays = '';
 let lastSend = 0;
 let sendEvery = 30;
-
 // ==== end of SERVO 1 ====
-
 
 let hand = 90;
 let head = 180;
-
 let mouthIsOpen = false;
 
 // Camera
@@ -36,10 +31,7 @@ let videoY = 140;
 let videoW = 640;
 let videoH = 480;
 
-
 let mouthThreshold = 10;
-
-
 
 // head 
 // false: 0~180
@@ -54,7 +46,6 @@ let headSpeed = 20;
 let headMin = 120;
 let headMax = 180;
 let headRest = 180;
-
 let smoothHeadX = null;
 let headTarget = 180;
 
@@ -64,8 +55,6 @@ const bodyUp = 170;
 let body = bodyDown;
 
 const sleepDelayMs = 5000;
-
-
 let sitUpDuration = 4500;
 let lieDownDuration = 5000;
 
@@ -83,7 +72,6 @@ let lastFaceSeen = -Infinity;
 let lastDetectionTime = -Infinity;
 
 // smooth
-
 let faceMesh;
 let faces = [];
 let faceWidth = 0;
@@ -91,13 +79,11 @@ let mouthOpen = 0;
 
 // Set up the canvas, serial button, and face tracking.
 async function setup() {
-
   createCanvas(windowWidth, windowHeight);
   angleMode(DEGREES);
   textFont('sans-serif');
 
   // ==== SERVO 2 of 5 ====
-
   connectButton = createButton('Connect');
   connectButton.position(20, 20);
   connectButton.mousePressed(connectOrDisconnect);
@@ -105,37 +91,30 @@ async function setup() {
   if ('serial' in navigator) {
     port = createSerial();
   }
-
   // ==== end of SERVO 2 ====
 
   background(245);
   fill(110);
   textSize(18);
-
   text(
     'Loading the model...',
     videoX,
     videoY + 30
   );
 
-
   faceMesh = await ml5.faceMesh({
     maxFaces: 1,
     flipped: true
   });
-
   video = createCapture(VIDEO, {
     flipped: true
   });
-
   video.size(videoW, videoH);
   video.hide();
-
   faceMesh.detectStart(video, gotFaces);
 }
 
 // ml5 calls this every time it has tracked a new frame
-
 // Measure the face and mouth. Smooth horizontal tracking.
 function gotFaces(results) {
   faces = results;
@@ -160,7 +139,6 @@ function gotFaces(results) {
 
 // Update the display and servos. Turn the head only when upright.
 function draw() {
-
   background(245);
 
   // ★ MODIFIED
@@ -169,33 +147,24 @@ function draw() {
   }
 
   let dt = constrain(deltaTime, 0, 100);
-
   let liveFace =
     faces.length > 0 &&
     millis() - lastDetectionTime < 500 &&
     millis() - lastFaceSeen < 500;
-
   let faceVisible =
     millis() - lastFaceSeen < faceLostDelay;
 
   // ---- Camera picture ----
-
   push();
-
   translate(videoX, videoY);
-
   image(video, 0, 0, videoW, videoH);
 
   if (liveFace) {
-
     let face = faces[0];
-
     let sideA = face.keypoints[234];
     let sideB = face.keypoints[454];
-
     let lipTop = face.keypoints[13];
     let lipBottom = face.keypoints[14];
-
     mouthIsOpen = mouthOpen > mouthThreshold;
 
     // the two measurements and their points
@@ -213,67 +182,47 @@ function draw() {
       15,
       videoH - 80
     );
-
     drawLabel(
       'mouth ' + round(mouthOpen) + '%',
       15,
       videoH - 50
     );
 
-
     //traking head
-
-
     let newHead = map(smoothHeadX, 0, videoW, reverseHead ? 180 : 0, reverseHead ? 0 : 180);
-
     newHead = constrain(
       newHead,
       headMin,
       headMax
     );
-
-
     if (newHead === headMin || newHead === headMax || abs(newHead - headTarget) >= headDeadZone) {
-
       headTarget = newHead;
     }
 
-
     stroke(40, 200, 100);
     strokeWeight(3);
-
     line(
       smoothHeadX,
       0,
       smoothHeadX,
       videoH
     );
-
     drawLabel(
       'Camera X: ' + round(smoothHeadX),
       15,
       videoH - 20
     );
-
   } else {
-
-
     if (!faceVisible) {
-
       mouthIsOpen = false;
-
       headTarget = head;
-
       drawLabel(
         'No face found',
         15,
         videoH - 20
       );
-
     } else {
-
       headTarget = head;
-
       drawLabel(
         'Holding position...',
         15,
@@ -281,7 +230,6 @@ function draw() {
       );
     }
   }
-
   pop();
 
   updateBody(dt, liveFace);
@@ -291,15 +239,12 @@ function draw() {
     headTarget = head;
   }
 
-
   let headStep = headSpeed * dt / 1000;
-
   head = moveTowards(
     head,
     headTarget,
     headStep
   );
-
   head = constrain(
     head,
     headMin,
@@ -309,20 +254,16 @@ function draw() {
   drawServos();
 
   // ==== SERVO 3 of 5 ====
-
   if (port) {
-
     readFromFeather();
     sendAngles();
   }
-
   // ==== end of SERVO 3 ====
 
   drawStatusBar(
     'Sleeping Robot - Camera X Tracking'
   );
 }
-
 
 // Sit up when a face appears. After 5 s without a face, return the head to rest.
 // Wait 300 ms, then ease the body down.
@@ -352,17 +293,13 @@ function updateBody(dt, liveFace) {
   }
 
   // slow slow 
-
   if (bodyMoving) {
-
     bodyElapsed += dt;
-
     let progress = constrain(
       bodyElapsed / bodyDuration,
       0,
       1
     );
-
     let eased =
       progress * progress *
       (3 - 2 * progress);
@@ -372,7 +309,6 @@ function updateBody(dt, liveFace) {
       bodyTarget,
       eased
     );
-
     body = constrain(
       body,
       min(bodyDown, bodyUp),
@@ -380,7 +316,6 @@ function updateBody(dt, liveFace) {
     );
 
     if (progress >= 1) {
-
       body = bodyTarget;
       bodyMoving = false;
     }
@@ -388,52 +323,35 @@ function updateBody(dt, liveFace) {
 }
 
 // Smooth Smooth
-
 // Move one step toward the target without overshooting
 function moveTowards(current, target, maxStep) {
-
   let difference = target - current;
-
   if (abs(difference) <= maxStep) {
-
     return target;
   }
-
   return current +
     Math.sign(difference) * maxStep;
 }
 
 // ==== SERVO 4 of 5 ==== no using
-
 // Pack four angles for serial output. Only the head and body are in use.
 // Reserve the hand channel for future use (mouth open 130°, closed 90°).
 function packageServoVals() {
-
   // Servo 1: Head
-
   let value1 = constrain(round(head), headMin, headMax);
 
   // Servo 2: Body
-
-
   let value2 = constrain(round(body), bodyDown, bodyUp);
 
   // Servo 3: Hand (Save for future)
-
   let value3;
-
   if (mouthIsOpen) {
-
     value3 = 130;
     hand = 130;
-
   } else {
-
     value3 = 90;
     hand = 90;
   }
-
-
 
   let values = [
     // Servo 0: Unused, kept at 90° as a placeholder.
@@ -442,7 +360,6 @@ function packageServoVals() {
     value2,
     value3
   ];
-
   let fallback = [
     90,
     headRest,
@@ -452,62 +369,47 @@ function packageServoVals() {
 
   // Replace invalid angles with defaults and limit values to 0–180°.
   values = values.map((value, index) => {
-
     if (!Number.isFinite(value)) {
-
       return fallback[index];
     }
-
     return constrain(round(value), 0, 180);
   });
 
   return values.join(',');
 }
-
 // ==== end of SERVO 4 ====
 
 // ==== SERVO 5 of 5 ====
 
 // Open or close the serial port (115200 baud).
 function connectOrDisconnect() {
-
   if (!port) {
     return;
   }
 
   if (port.opened()) {
-
     port.close();
-
   } else {
-
     port.open(115200);
   }
 }
 
 // Send changed angles at least 30 ms apart.
 function sendAngles() {
-
   if (!port.opened()) {
-
     connectButton.html('Connect');
-
     lastLine = '';
-
     return;
   }
 
   connectButton.html('Disconnect');
 
   let dataString = packageServoVals();
-
   if (
     dataString !== lastLine &&
     millis() - lastSend >= sendEvery
   ) {
-
     port.print(dataString + '\n');
-
     lastLine = dataString;
     lastSend = millis();
   }
@@ -515,65 +417,43 @@ function sendAngles() {
 
 // Read the Feather reply and reset the send history.
 function readFromFeather() {
-
-
   if (!port || !port.opened()) {
     return;
   }
 
   let message = port.readUntil('\n');
-
   if (message && message.length > 0) {
-
     featherSays = message.trim();
-
     lastLine = '';
   }
 }
-
 // ==== end of SERVO 5 ====no using
 
 // ==== OPTIONAL: Status bar ====
-
 // Show connection status, sent angles, and replies.
 function drawStatusBar(instructions) {
-
   noStroke();
   fill(255);
-
   rect(0, 0, width, 90);
-
   textSize(15);
   textAlign(LEFT, CENTER);
 
   if (port && port.opened()) {
-
     fill(40, 170, 80);
-
     circle(132, 32, 14);
-
     fill(40);
-
     text('Connected', 146, 32);
-
   } else {
-
     fill(210, 60, 60);
-
     circle(132, 32, 14);
-
     fill(40);
-
     if (port) {
-
       text(
         'Not connected: click Connect and choose the Feather',
         146,
         32
       );
-
     } else {
-
       text(
         'No Web Serial: open this page in Chrome or Edge',
         146,
@@ -583,54 +463,38 @@ function drawStatusBar(instructions) {
   }
 
   fill(120);
-
   text('Sent:', 20, 66);
   text('Feather:', 400, 66);
-
   fill(40);
-
   textFont('monospace');
-
   text(lastLine, 70, 66);
   text(featherSays, 470, 66);
-
   textFont('sans-serif');
 
   fill(110);
-
   text(instructions, 20, 115);
 }
-
 // ==== end of OPTIONAL status bar ====
 
 // ---- Drawing ----
 
 // a tracked point: a coloured dot with its number beside it
 function drawPoint(p, label, r, g, b) {
-
   noStroke();
   fill(r, g, b);
-
   circle(p.x, p.y, 16);
-
   fill(255);
-
   textSize(13);
   textAlign(LEFT, CENTER);
-
   text(label, p.x + 12, p.y);
 }
 
 // a measurement on the camera picture, on a dark band so it can be read
 function drawLabel(words, x, y) {
-
   textSize(15);
   textAlign(LEFT, CENTER);
-
   noStroke();
-
   fill(0, 160);
-
   rect(
     x - 6,
     y - 13,
@@ -638,15 +502,12 @@ function drawLabel(words, x, y) {
     26,
     4
   );
-
   fill(255);
-
   text(words, x, y);
 }
 
 // Show the servo dials, sleep countdown, and target head angle.
 function drawServos() {
-
   let x =
     videoX +
     videoW +
@@ -660,7 +521,6 @@ function drawServos() {
     round(head),
     true
   );
-
   drawServo(
     x,
     videoY + 650,
@@ -669,7 +529,6 @@ function drawServos() {
     round(body),
     true
   );
-
   drawServo(
     x,
     videoY + 900,
@@ -680,20 +539,16 @@ function drawServos() {
   );
 
   let remaining = max(0, sleepDelayMs - (millis() - lastFaceSeen));
-
   noStroke();
-
   fill(40);
   textSize(16);
   textAlign(LEFT, CENTER);
-
   text(
     'Face-loss timeout: ' +
     (remaining / 1000).toFixed(1) + 's',
     20,
     videoY + videoH + 30
   );
-
   text(
     'Head target: ' +
     round(headTarget) + ' degrees',
@@ -703,63 +558,40 @@ function drawServos() {
 }
 
 // ==== OPTIONAL: Servo dials ====
-
 // Draw one dial with the current angle or FREE.
 function drawServo(x, y, r, label, angle, attached) {
-
   noFill();
-
   stroke(225);
   strokeWeight(12);
-
   arc(x, y, r * 2, r * 2, 180, 360);
-
   let c = color(170);
-
   if (attached) {
-
     c = color(30, 120, 220);
   }
-
   let px = x + cos(180 + angle) * r;
   let py = y + sin(180 + angle) * r;
-
   stroke(c);
   strokeWeight(4);
-
   line(x, y, px, py);
-
   noStroke();
   fill(c);
-
   circle(px, py, 24);
   circle(x, y, 10);
-
   textAlign(CENTER, CENTER);
-
   fill(40);
-
   textSize(16);
-
   text(label, x, y - r - 40);
-
   textSize(28);
-
   if (attached) {
-
     text(angle + '°', x, y + 30);
 } else {
-
     fill(150);
-
     text('FREE', x, y + 30);
   }
 }
-
 // ==== end of OPTIONAL servo dials ====
 
 // Resize the canvas to fit the window.
 function windowResized() {
-
   resizeCanvas(windowWidth, windowHeight);
 }
