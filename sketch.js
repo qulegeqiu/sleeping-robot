@@ -239,6 +239,7 @@ function draw() {
     headTarget = head;
   }
 
+  // gpt 6.3astra - Limit head movement to 20 degrees per second.
   let headStep = headSpeed * dt / 1000;
   head = moveTowards(
     head,
@@ -283,6 +284,7 @@ function updateBody(dt, liveFace) {
   }
 
   // wait for head back then laydown
+  // gpt 6.3astra - Wait 300 ms at rest before lying down.
   if (bodyMoving && bodyTarget === bodyDown) {
     if (head !== headRest) {
       headRestSince = null;
@@ -293,6 +295,7 @@ function updateBody(dt, liveFace) {
   }
 
   // slow slow 
+  // gpt 6.3astra - Ease the body into and out of each movement.
   if (bodyMoving) {
     bodyElapsed += dt;
     let progress = constrain(
