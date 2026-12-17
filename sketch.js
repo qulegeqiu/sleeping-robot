@@ -282,7 +282,7 @@ function updateBody(dt, liveFace) {
     bodyMoving = true;
   }
 
-  // wait for head back then laydown
+  // wait for head back then laydown Chatgpt 6.3 Astra
   if (bodyMoving && bodyTarget === bodyDown) {
     if (head !== headRest) {
       headRestSince = null;
@@ -292,7 +292,7 @@ function updateBody(dt, liveFace) {
     if (now - headRestSince < headRestSettleMs) return;
   }
 
-  // slow slow 
+  // slow slow   Chatgpt 6.3 Astra
   if (bodyMoving) {
     bodyElapsed += dt;
     let progress = constrain(
